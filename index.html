@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Beatriz 🌻 — Assistente Pessoal</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#fbbf24"/>
+<link rel="icon" href="icon-512.png" sizes="512x512"/>
+<link rel="apple-touch-icon" href="icon-512.png"/>
+<style>
+  :root{--bg:#fff;--card:#fff9e6;--text:#222;--muted:#6b6b6b;--accent:#f59e0b;--accent-2:#fbbf24;--glass: rgba(255,255,255,0.6);--shadow: 0 6px 18px rgba(9,10,11,0.08);}
+  [data-theme="dark"]{--bg:#0b0b0c;--card:#121212;--text:#e6e6e6;--muted:#9b9b9b;--accent:#f59e0b;--accent-2:#fbbf24;--glass: rgba(255,255,255,0.04);--shadow:0 6px 18px rgba(0,0,0,0.6);}
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+  body{margin:0;background:var(--bg);color:var(--text);min-height:100vh; -webkit-touch-callout:none; -webkit-user-select:none;}
+  .app{padding:12px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;max-width:720px;margin:0 auto;}
+  header{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:10px;background:conic-gradient(from 200deg,#fbbf24,#f59e0b);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:18px}
+  .sub{color:var(--muted);font-size:12px}
+  nav{display:flex;gap:8px;overflow:auto}
+  nav button{flex:1;padding:8px;border-radius:10px;border:0;background:var(--card);box-shadow:var(--shadow);cursor:pointer}
+  main{background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--shadow);min-height:60vh;overflow:auto}
+  .row{display:flex;gap:8px;align-items:center}
+  input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--text)}
+  textarea{min-height:120px;resize:vertical}
+  .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#111;border:0;padding:10px;border-radius:10px;cursor:pointer}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px}
+  .panel{display:grid;grid-template-columns:1fr;gap:8px}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .calc-grid button{padding:12px;border-radius:8px;border:0;background:rgba(0,0,0,0.04);cursor:pointer}
+  pre{white-space:pre-wrap;background:rgba(0,0,0,0.02);padding:8px;border-radius:8px}
+  footer{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding-top:6px}
+</style>
+</head>
+<body data-theme="light">
+<div class="app" id="app">
+  <header>
+    <div class="logo" title="Beatriz — girassol">🌻</div>
+    <div>
+      <h1>Beatriz</h1>
+      <div class="sub">Assistente Pessoal — PWA (mobile)</div>
+    </div>
+    <div style="margin-left:auto">
+      <button id="themeBtn" class="btn small">Tema</button>
+    </div>
+  </header>
+
+  <nav>
+    <button id="nav-home" class="active">Home</button>
+    <button id="nav-chat">Chat</button>
+    <button id="nav-notes">Notas</button>
+    <button id="nav-calc">Calc</button>
+    <button id="nav-clock">Relógio</button>
+    <button id="nav-more">Mais</button>
+  </nav>
+
+  <main id="main">
+    <!-- Home -->
+    <section id="page-home">
+      <h2 class="small">Bem-vindo, sou a Beatriz 🌻</h2>
+      <div class="muted small">Tudo local no seu celular — instale para usar offline.</div>
+      <div style="margin-top:10px" class="panel">
+        <div>
+          <input id="home-city" placeholder="Cidade para clima (ex: São Paulo)"/>
+          <div style="height:8px"></div>
+          <div class="row"><button id="home-get-weather" class="btn">Ver Clima</button></div>
+          <div style="height:8px"></div>
+          <div id="home-weather" class="muted small">—</div>
+        </div>
+        <div>
+          <div style="font-weight:700" id="home-time">--:--:--</div>
+          <div class="muted small" id="home-date">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section id="page-chat" style="display:none">
+      <h2 class="small">Chat</h2>
+      <div id="chatHistory" style="height:240px;overflow:auto;border-radius:8px;padding:8px;background:rgba(0,0,0,0.02)"></div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Mensagem..."/>
+        <button id="chatSend" class="btn">Enviar</button>
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section id="page-notes" style="display:none">
+      <h2 class="small">Notas</h2>
+      <input id="noteTitle" placeholder="Título"/>
+      <div style="height:8px"></div>
+      <textarea id="noteContent" placeholder="Escreva sua nota..."></textarea>
+      <div style="height:8px" class="row">
+        <button id="saveNote" class="btn">Salvar</button>
+        <button id="exportNotes" class="btn">Exportar</button>
+      </div>
+      <div style="margin-top:8px" id="notesList"></div>
+    </section>
+
+    <!-- Calculator -->
+    <section id="page-calc" style="display:none">
+      <h2 class="small">Calculadora</h2>
+      <input id="calcDisplay" readonly value="0" style="font-size:18px;padding:12px;text-align:right"/>
+      <div style="height:8px"></div>
+      <div class="calc-grid">
+        <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="/">÷</button>
+        <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button>
+        <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button>
+        <button data-calc="0">0</button><button data-calc=".">.</button><button id="calc-eq">=</button><button data-calc="+">+</button>
+      </div>
+    </section>
+
+    <!-- Clock -->
+    <section id="page-clock" style="display:none">
+      <h2 class="small">Relógio & Alarmes</h2>
+      <div style="font-size:20px;font-weight:700" id="clockLarge">--:--:--</div>
+      <div class="muted small" id="clockDate">--</div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input id="alarmTime" placeholder="HH:MM"/>
+        <input id="alarmLabel" placeholder="Rótulo"/>
+        <button id="saveAlarm" class="btn">Agendar</button>
+      </div>
+      <pre id="alarmsList" class="muted small">Nenhum alarme.</pre>
+    </section>
+
+    <!-- More (weather, translate, location, ledger, schedule) -->
+    <section id="page-more" style="display:none">
+      <h2 class="small">Mais</h2>
+      <div style="margin-top:6px">
+        <label class="small muted">OpenWeather Key (opcional)</label>
+        <input id="owKey" placeholder="Cole sua OpenWeather Key"/>
+        <div style="height:8px"></div>
+        <label class="small muted">LibreTranslate URL (opcional)</label>
+        <input id="ltUrl" placeholder="https://libretranslate.com/translate"/>
+        <div style="height:8px" class="row">
+          <button id="saveConfig" class="btn">Salvar Config</button>
+          <button id="exportBtn" class="btn">Exportar Dados</button>
+        </div>
+      </div>
+      <div style="height:8px"></div>
+      <div id="home-ledger" style="font-weight:600">Saldo: R$ 0.00</div>
+      <div id="home-schedule" class="muted small">Nenhum evento.</div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="muted small">Beatriz — PWA mobile • Dados locais</div>
+    <div class="muted small">v1.0</div>
+  </footer>
+</div>
+
+<script>
+// Single-file app logic (mobile-focused)
+(function(){
+  const DEFAULT = { notes:[], chat:[], alarms:[], ledger:[], events:[], config:{} };
+  function load(){ try{return JSON.parse(localStorage.getItem('beatriz_data'))||DEFAULT;}catch(e){return DEFAULT;} }
+  function save(){ localStorage.setItem('beatriz_data', JSON.stringify(state)); render(); }
+  let state = load();
+
+  // Navigation
+  const pages = { "nav-home":"page-home","nav-chat":"page-chat","nav-notes":"page-notes","nav-calc":"page-calc","nav-clock":"page-clock","nav-more":"page-more" };
+  function openNav(id){
+    Object.keys(pages).forEach(k=>document.getElementById(pages[k]).style.display='none');
+    document.getElementById(pages[id]).style.display='block';
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  Object.keys(pages).forEach(k=>document.getElementById(k).addEventListener('click', ()=>openNav(k)));
+  openNav('nav-home');
+
+  // Theme
+  const themeBtn = document.getElementById('themeBtn');
+  function setTheme(t){ document.body.setAttribute('data-theme', t); localStorage.setItem('beatriz_theme', t); }
+  const savedTheme = localStorage.getItem('beatriz_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light');
+  setTheme(savedTheme);
+  themeBtn.addEventListener('click', ()=> setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+  // Clock
+  function tick(){
+    const d = new Date();
+    document.getElementById('home-time').textContent = d.toLocaleTimeString();
+    document.getElementById('home-date').textContent = d.toLocaleDateString();
+    document.getElementById('clockLarge').textContent = d.toLocaleTimeString();
+    document.getElementById('clockDate').textContent = d.toLocaleDateString();
+  }
+  setInterval(tick,1000); tick();
+
+  // Chat
+  function renderChat(){ const el=document.getElementById('chatHistory'); el.innerHTML = state.chat.map(m=>`<div style="margin-bottom:8px"><div class="muted small">${new Date(m.ts).toLocaleString()}</div><div>${escape(m.text)}</div></div>`).join('')||'<div class="muted small">Sem mensagens.</div>'; el.scrollTop = el.scrollHeight; }
+  document.getElementById('chatSend').addEventListener('click', ()=>{ const t=document.getElementById('chatInput').value.trim(); if(!t) return; state.chat.push({text:t,ts:new Date().toISOString()}); document.getElementById('chatInput').value=''; save(); });
+
+  // Notes
+  function renderNotes(){ document.getElementById('notesList').innerHTML = state.notes.slice().reverse().map(n=>`<div style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.02);margin-bottom:8px"><strong>${escape(n.title)}</strong><div class="muted small">${new Date(n.created).toLocaleString()}</div><div>${escape(n.content)}</div></div>`).join('') || '<div class="muted small">Sem notas.</div>'; }
+  document.getElementById('saveNote').addEventListener('click', ()=>{ const title=document.getElementById('noteTitle').value.trim()||'Sem título'; const content=document.getElementById('noteContent').value.trim(); state.notes.push({title,content,created:new Date().toISOString()}); document.getElementById('noteTitle').value=''; document.getElementById('noteContent').value=''; save(); });
+  document.getElementById('exportNotes').addEventListener('click', ()=>{ const a=document.createElement('a'); a.href = 'data:application/json,'+encodeURIComponent(JSON.stringify({notes:state.notes},null,2)); a.download='beatriz_notes.json'; a.click(); });
+
+  // Calculator
+  let expr=''; const calcDisplay=document.getElementById('calcDisplay');
+  document.querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click', ()=>{ expr+=b.getAttribute('data-calc'); calcDisplay.value = expr || '0'; }));
+  document.getElementById('calc-eq').addEventListener('click', ()=>{ try{ const res = Function('"use strict";return ('+expr.replace(/\^/g,'**')+')')(); expr = String(res); calcDisplay.value = expr; }catch(e){ calcDisplay.value='Erro'; expr=''; } });
+
+  // Alarms
+  function scheduleAlarms(){ if(window._alarmInterval) clearInterval(window._alarmInterval); window._alarmInterval = setInterval(checkAlarms, 20000); checkAlarms(); }
+  function checkAlarms(){ const now=new Date(); const HH = String(now.getHours()).padStart(2,'0'); const MM=String(now.getMinutes()).padStart(2,'0'); state.alarms.forEach(a=>{ if(!a.enabled) return; if(a._firedToday===new Date().toDateString()) return; if(a.time===HH+':'+MM){ fireAlarm(a); a._firedToday=new Date().toDateString(); save(); } }); }
+  function fireAlarm(a){ if(Notification && Notification.permission==='granted'){ new Notification('Beatriz — Alarme',{body:a.label||'Alarme', icon:'icon-512.png'}); } else { alert('Alarme: '+(a.label||'Alarme')); } }
+  document.getElementById('saveAlarm').addEventListener('click', ()=>{ const t=document.getElementById('alarmTime').value.trim(); const l=document.getElementById('alarmLabel').value.trim(); if(!/^\d{1,2}:\d{2}$/.test(t)){ alert('Formato HH:MM'); return; } state.alarms.push({id:Date.now(),time:t.split(':').map(s=>s.padStart(2,'0')).join(':'),label:l,enabled:true}); document.getElementById('alarmTime').value=''; document.getElementById('alarmLabel').value=''; save(); });
+  scheduleAlarms();
+
+  // Weather (uses OpenWeather if provided)
+  async function fetchWeather(city){ const key=state.config.openweather_key; if(!key) throw new Error('OpenWeather key não configurada'); const q=encodeURIComponent(city); const r=await fetch('https://api.openweathermap.org/data/2.5/weather?q='+q+'&units=metric&lang=pt_br&appid='+key); if(!r.ok) throw new Error('Erro'); return r.json(); }
+  document.getElementById('home-get-weather').addEventListener('click', async ()=>{ const city=document.getElementById('home-city').value.trim(); if(!city) return; document.getElementById('home-weather').textContent='Buscando...'; try{ const d = await fetchWeather(city); document.getElementById('home-weather').textContent = d.name+': '+d.main.temp+'°C — '+d.weather[0].description; }catch(e){ document.getElementById('home-weather').textContent = 'Erro: '+e.message; } });
+
+  // Config save and export/import
+  document.getElementById('saveConfig').addEventListener('click', ()=>{ state.config.openweather_key = document.getElementById('owKey').value.trim(); state.config.translate_url = document.getElementById('ltUrl').value.trim(); save(); document.getElementById('saveConfig').textContent='Salvo'; setTimeout(()=>document.getElementById('saveConfig').textContent='Salvar Config',1500); });
+  document.getElementById('exportBtn').addEventListener('click', ()=>{ const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='beatriz_data.json'; a.click(); URL.revokeObjectURL(url); });
+
+  // UI render
+  function render(){
+    renderNotes(); renderChat(); renderAlarms(); renderLedger(); renderEvents();
+    document.getElementById('owKey').value = state.config.openweather_key || '';
+    document.getElementById('ltUrl').value = state.config.translate_url || '';
+  }
+  function renderChat(){ const hist = state.chat || []; document.getElementById('chatHistory').innerHTML = hist.map(m=>`<div style="margin-bottom:8px"><div class="muted small">${new Date(m.ts).toLocaleString()}</div><div>${escape(m.text)}</div></div>`).join('')||'<div class="muted small">Sem mensagens.</div>'; }
+  function renderNotes(){ const list = document.getElementById('notesList'); list.innerHTML = state.notes.slice().reverse().map(n=>`<div style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.02);margin-bottom:8px"><strong>${escape(n.title)}</strong><div class="muted small">${new Date(n.created).toLocaleString()}</div><div>${escape(n.content)}</div></div>`).join('')||'<div class="muted small">Sem notas.</div>'; }
+  function renderAlarms(){ document.getElementById('alarmsList').textContent = state.alarms.map(a=>a.time+' — '+(a.label||'')).join('\n') || 'Nenhum alarme.'; }
+  function renderLedger(){ const sum = (state.ledger||[]).reduce((s,t)=>s+(Number(t.amount)||0),0); document.getElementById('home-ledger').textContent = 'Saldo: R$ '+sum.toFixed(2); }
+  function renderEvents(){ const sorted = (state.events||[]).slice().sort((a,b)=>new Date(a.dateISO)-new Date(b.dateISO)); document.getElementById('home-schedule').textContent = sorted.slice(0,6).map(e=>new Date(e.dateISO).toLocaleString()+' — '+e.title).join('\n') || 'Nenhum evento.'; }
+
+  // Chat send
+  document.getElementById('chatSend').addEventListener('click', ()=>{ const t=document.getElementById('chatInput').value.trim(); if(!t) return; state.chat.push({text:t,ts:new Date().toISOString()}); document.getElementById('chatInput').value=''; save(); });
+
+  // initial render
+  render();
+
+  // helper
+  function escape(s){ if(!s) return ''; return s.toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+})();
+</script>
+
+<script>
+// PWA installation + service worker registration
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js').then(()=>console.log('SW registered')).catch(()=>console.log('SW failed'));
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; document.querySelector('#app header .btn')?.classList.add('install-available'); });
+document.addEventListener('click', async (e)=>{ if(e.target && e.target.id==='installBtn' && deferredPrompt){ deferredPrompt.prompt(); const choice = await deferredPrompt.userChoice; deferredPrompt = null; } });
+
+// request notification permission for alarms
+document.addEventListener('click', (e)=>{ if(e.target && e.target.id==='requestNotif'){ Notification.requestPermission().then(p=>alert('Permissão: '+p)); }});
+</script>
+</body>
+</html>
